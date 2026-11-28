@@ -14,6 +14,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import ExtraStoredData
 from homeassistant.util import dt as dt_util
@@ -21,7 +22,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .coordinator import CleverDataUpdateCoordinator
 from .energy_total import EnergyTotal
-from .entity import CleverChargerEntity, CleverLiveStatusEntity
+from .entity import CleverChargerEntity, CleverLiveStatusEntity, find_charger_device_info
 from .live_status_coordinator import CleverLiveStatusCoordinator
 from .models import CleverCharger
 
@@ -59,7 +60,12 @@ async def async_setup_entry(
             CleverLiveStatusSensor(live_status_coordinator, coordinator, description)
             for description in LIVE_STATUS_SENSOR_DESCRIPTIONS
         )
-        async_add_entities([CleverEnergyTotalSensor(live_status_coordinator, coordinator)])
+        async_add_entities(
+            [
+                CleverEnergyTotalSensor(live_status_coordinator, coordinator),
+                CleverEnergyTotalSensor(live_status_coordinator, coordinator, away=True),
+            ]
+        )
 
 
 class CleverSensor(CleverChargerEntity, SensorEntity):
@@ -167,6 +173,10 @@ class CleverEnergyTotalSensor(CleverLiveStatusEntity, RestoreSensor):
 
     Clever only reports the energy of the current session, so this adds up the
     sessions and keeps the total across restarts. Usable in the energy dashboard.
+
+    The live sessions are per account, so they include charging away from home
+    (public chargers, with the same Clever app). The home sensor only counts
+    sessions on one of the account's own chargers, the away sensor the rest.
     """
 
     _attr_translation_key = "energy_total"
@@ -179,9 +189,12 @@ class CleverEnergyTotalSensor(CleverLiveStatusEntity, RestoreSensor):
         self,
         coordinator: CleverLiveStatusCoordinator,
         main_coordinator: CleverDataUpdateCoordinator,
+        away: bool = False,
     ) -> None:
         super().__init__(coordinator, main_coordinator)
-        self._attr_unique_id = "clever_energy_total"
+        self._away = away
+        self._attr_translation_key = "energy_away" if away else "energy_total"
+        self._attr_unique_id = "clever_energy_away" if away else "clever_energy_total"
         self._total = EnergyTotal()
         self._restored = False
 
@@ -191,8 +204,28 @@ class CleverEnergyTotalSensor(CleverLiveStatusEntity, RestoreSensor):
         return self.coordinator.last_update_success
 
     @property
+    def device_info(self) -> DeviceInfo | None:
+        # stay on the home charger's device, also while an away session is current
+        for charger in self._main_coordinator.data.values():
+            return find_charger_device_info(self._main_coordinator, charger.charge_box_id)
+        return None
+
+    @callback
+    def _async_link_to_charger_device(self) -> None:
+        """Keep the device from device_info (the base class follows the live session)."""
+
+    @property
     def native_value(self) -> float:
         return round(self._total.total_kwh, 3)
+
+    def _is_home(self, charge_point_id: str | None) -> bool:
+        """Whether a session is on one of the account's own chargers."""
+        if charge_point_id is None:
+            return True  # nothing to tell from; older data always had it
+        return any(
+            charger.charge_box_id == charge_point_id
+            for charger in self._main_coordinator.data.values()
+        )
 
     @property
     def extra_restore_state_data(self) -> _EnergyTotalStoredData:
@@ -215,12 +248,15 @@ class CleverEnergyTotalSensor(CleverLiveStatusEntity, RestoreSensor):
         status = self.coordinator.data
         if status is None:
             return
+        ours = self._is_home(status.charge_point_id) != self._away
         session = status.session_id or (
             status.session_started_at.isoformat() if status.session_started_at else None
         )
         if not self._restored:
             # first run: don't count a session that may have ended long ago
-            self._total.start_from(session, status.total_kwh_delivered)
+            if ours:
+                self._total.start_from(session, status.total_kwh_delivered)
             self._restored = True
             return
-        self._total.update(session, status.total_kwh_delivered)
+        if ours:
+            self._total.update(session, status.total_kwh_delivered)
