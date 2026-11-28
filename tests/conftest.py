@@ -17,11 +17,11 @@ INSTALLATION = {
 }
 
 
-def transactions(session="s1", wh=0, revision=1, strategy="Smart"):
+def transactions(session="s1", wh=0, revision=1, strategy="Smart", charge_point=CHARGE_BOX):
     """Firestore REST response with one active transaction."""
     return {"documents": [{"fields": {
         "sessionId": {"stringValue": session},
-        "chargePointId": {"stringValue": CHARGE_BOX},
+        "chargePointId": {"stringValue": charge_point},
         "chargingStart": {"timestampValue": "2026-11-27T18:00:00Z"},
         "consumedWh": {"integerValue": str(wh)},
         "cpmsChargingStatus": {"stringValue": "Charging"},

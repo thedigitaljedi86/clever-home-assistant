@@ -36,6 +36,7 @@
       "live_estimated_finish_time": { "name": "Estimated finish time" },
       "live_session_started_at": { "name": "Session started" },
       "live_status_message": { "name": "Status message" },
+      "energy_away": { "name": "Total energy away" },
       "energy_total": { "name": "Total energy" }
     },
     "binary_sensor": {

@@ -36,6 +36,7 @@
       "live_estimated_finish_time": { "name": "Estimeret sluttidspunkt" },
       "live_session_started_at": { "name": "Session startet" },
       "live_status_message": { "name": "Statusbesked" },
+      "energy_away": { "name": "Energi ladet ude" },
       "energy_total": { "name": "Energi i alt" }
     },
     "binary_sensor": {
