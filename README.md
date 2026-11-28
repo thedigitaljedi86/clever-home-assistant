@@ -8,9 +8,9 @@ Home Assistant-integration til **Clever**-ladebokse. Dette er en **uofficiel int
 
 ## Om denne fork
 
-Fork af [ham-der-udvikleren/clever-home-assistant](https://github.com/ham-der-udvikleren/clever-home-assistant) med disse rettelser (1.2.0):
+Fork af [ham-der-udvikleren/clever-home-assistant](https://github.com/ham-der-udvikleren/clever-home-assistant) med disse rettelser (1.2.1):
 
-- **Energi i alt** (`sensor.energy_total`): samlet kWh på tværs af ladesessioner, bevares ved genstart og kan bruges i Energi-panelet (upstream issue #5).
+- **Energi i alt** (`sensor.energy_total`): samlet kWh på tværs af ladesessioner, bevares ved genstart og kan bruges i Energi-panelet (upstream issue #5). Tæller kun på egne ladebokse; opladning ude med samme Clever-konto tælles i **Energi ladet ude** (`sensor.energy_away`).
 - **Smart opladning** viser nu den sendte kommando, indtil Clevers plan er opdateret, og en fejlet kommando giver en fejlbesked i stedet for at blive ignoreret (upstream issue #2). Alle API-kald logges på debug-niveau.
 - Bruger `async_get_device_by_identifier` i stedet for den forældede `device_registry.async_get_device` (holder op med at virke i HA 2027.8).
 - Tests (`pytest`, med `pytest-homeassistant-custom-component`).
@@ -43,7 +43,8 @@ Alle entiteter virker med blot din Clever-konto - der kræves ingen ekstra opsæ
 | `sensor.live_status_message` - Statusbesked | Samme statusbesked som vises i Clever-appen |
 | `binary_sensor.is_charging` - Oplader | Om bilen oplader lige nu |
 | `binary_sensor.live_stop_requested` - Stop anmodet | Om opladningen blev stoppet manuelt (f.eks. fra bilen) |
-| `sensor.energy_total` - Energi i alt | Samlet leveret energi på tværs af sessioner (til Energi-panelet). Tæller fra installationen |
+| `sensor.energy_total` - Energi i alt | Samlet leveret energi på egne ladebokse på tværs af sessioner (til Energi-panelet). Tæller fra installationen |
+| `sensor.energy_away` - Energi ladet ude | Samlet energi ladet andre steder med samme Clever-konto (fx lynladere). Tæller fra installationen |
 
 ## Live-ladestatus
 
