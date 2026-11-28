@@ -218,6 +218,11 @@ class CleverEnergyTotalSensor(CleverLiveStatusEntity, RestoreSensor):
     def native_value(self) -> float:
         return round(self._total.total_kwh, 3)
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        # the live "energy delivered" follows whatever session is newest, home or away
+        return {"last_session_kwh": round(self._total.session_kwh, 3)}
+
     def _is_home(self, charge_point_id: str | None) -> bool:
         """Whether a session is on one of the account's own chargers."""
         if charge_point_id is None:

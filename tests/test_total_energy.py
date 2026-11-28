@@ -40,6 +40,8 @@ async def test_charging_away_is_kept_apart(hass, api, setup_integration, refresh
 
     assert float(hass.states.get(home).state) == pytest.approx(3.5)
     assert float(hass.states.get(away).state) == pytest.approx(3.775)
+    assert hass.states.get(home).attributes["last_session_kwh"] == pytest.approx(1.5)
+    assert hass.states.get(away).attributes["last_session_kwh"] == pytest.approx(3.775)
     # both stay on the home charger's device
     reg = er.async_get(hass)
     assert reg.async_get(home).device_id == reg.async_get(away).device_id is not None
