@@ -253,6 +253,10 @@ class CleverEnergyTotalSensor(CleverLiveStatusEntity, RestoreSensor):
         status = self.coordinator.data
         if status is None:
             return
+        if not self._main_coordinator.last_update_success or not self._main_coordinator.data:
+            # without the list of our own chargers a home session would look like
+            # one away from home and be counted twice, so wait for the list
+            return
         ours = self._is_home(status.charge_point_id) != self._away
         session = status.session_id or (
             status.session_started_at.isoformat() if status.session_started_at else None
