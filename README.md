@@ -18,7 +18,7 @@ Fork af [ham-der-udvikleren/clever-home-assistant](https://github.com/ham-der-ud
 ## ⚠️ Læs dette først
 
 - Integrationen taler med de samme private og udokumenterede endpoints som Clevers app bruger. De kan blive ændret eller lukket ned uden varsel.
-- Dette repository bliver ikke opdateret, med mindre udvikleren finder fejl og løser dem selv, eller hvis andre laver pull requests med rettelser. Dette projekt er udelukkende udgivet, så andre kan få glæde af det.
+- Denne fork vedligeholdes i fritiden. Fejl må gerne meldes som issues, men der er ingen garanti for, hvornår eller om de bliver rettet.
 - Kun testet på P40 ladeboks.
 
 ## Entiteter
