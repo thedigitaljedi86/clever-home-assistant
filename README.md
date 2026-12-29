@@ -60,14 +60,35 @@ også kan ses i Home Assistant.
 
 ## Installation
 
-HACS support er på vej. Indtil da, kan denne integration installeres manuelt:
+### Via HACS (anbefalet)
+
+Forken ligger ikke i HACS' standardliste, så den skal tilføjes som brugerdefineret repository:
+
+1. Åbn HACS, klik på de tre prikker øverst til højre, og vælg **Brugerdefinerede repositories** (Custom repositories).
+2. Indsæt `https://github.com/thedigitaljedi86/clever-home-assistant`, vælg typen **Integration**, og klik **Tilføj**.
+3. Søg efter "Clever" i HACS, og download integrationen.
+4. Genstart Home Assistant.
+5. Gå ind i Indstillinger → Enheder og tjenester → Tilføj integration → søg efter "Clever".
+6. Indtast din Clever-kontos email og adgangskode.
+
+### Manuelt
 
 1. Kopiér indholdet af [`custom_components/clever`](custom_components/clever) ind i din Home Assistant `config/custom_components/clever` mappe.
-2. Genstart Home Assistant.
-3. Gå ind i Indstillinger → Enheder og tjenester → Tilføj integration → søg efter "Clever".
-4. Indtast din Clever-kontos email og adgangskode.
+2. Genstart Home Assistant, og fortsæt fra trin 5 ovenfor.
 
-Det er alt - live-ladestatus virker med det samme, ingen ekstra opsætning.
+### Skift fra den originale integration
+
+Forken bruger samme domæne (`clever`) som originalen, så de kan ikke være installeret samtidig.
+
+1. Tag en backup af Home Assistant.
+2. Fjern det originale Clever-repository i HACS. Slet **ikke** selve integrationen under Enheder og tjenester, så opsætningen bliver liggende.
+3. Installér forken som beskrevet ovenfor (trin 1-4). Du skal ikke tilføje integrationen igen.
+
+**Energi i alt** og **Energi ladet ude** starter fra 0, når forken er installeret. Tidligere opladninger tælles ikke med.
+
+## Fejl og ønsker
+
+Opret et [issue](https://github.com/thedigitaljedi86/clever-home-assistant/issues), hvis du finder en fejl i denne fork. Skriv gerne din version af Home Assistant og integrationen, og vedhæft relevante linjer fra loggen. Fjern personlige oplysninger først.
 
 ## Ændringslog
 
